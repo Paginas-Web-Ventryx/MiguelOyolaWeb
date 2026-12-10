@@ -200,10 +200,44 @@ export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onV
 
         <div className="ped">
           <div className="caja rv">
-            <h3>
-              <em>1</em>¿Cómo lo recibís?
-              {cotizando && <span className="badge-api est">Cotizando…</span>}
-            </h3>
+            <h3>Confirmá tu pedido</h3>
+            {totalLibros ? (
+              <div className="items-lista elegidos">
+                {LIBROS.filter((l) => cant[l.id]).map((l) => {
+                  const c = cant[l.id];
+                  const stock = catalogo?.[l.id]?.stock;
+                  return (
+                    <div key={l.id} className="item">
+                      <img src={encodeURI(l.foto)} alt="" loading="lazy" />
+                      <div>
+                        <strong>{l.titulo}</strong>
+                        <small>{plata(precioDe(l.id))} c/u</small>
+                      </div>
+                      <div className="q" role="group" aria-label={`Cantidad de ${l.titulo}`}>
+                        <button type="button" aria-label="Menos" title="Sacar uno" onClick={() => onSumar(l.id, -1)}>
+                          −
+                        </button>
+                        <output>{c}</output>
+                        <button type="button" aria-label="Más" title="Sumar uno" onClick={() => onSumar(l.id, 1)} disabled={!libroPedible(l.id) || (typeof stock === 'number' && c >= stock)}>
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <a className="link" href="#libros">Sumar otro libro</a>
+              </div>
+            ) : (
+              <p className="vacio">
+                Todavía no elegiste libros. <a className="link" href="#libros">Elegilos en el catálogo</a>
+              </p>
+            )}
+            {opciones?.activo && (
+              <p className="sub-paso">
+                ¿Cómo lo recibís?
+                {cotizando && <span className="badge-api est">Cotizando…</span>}
+              </p>
+            )}
             {!opciones ? (
               <p className="vacio">Buscando las formas de entrega…</p>
             ) : !opciones.activo ? (
@@ -316,44 +350,11 @@ export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onV
           </div>
 
           <div className="caja rv">
-            <h3>
-              <em>2</em>Confirmá tu pedido
-            </h3>
-            {totalLibros ? (
-              <div className="items-lista elegidos">
-                {LIBROS.filter((l) => cant[l.id]).map((l) => {
-                  const c = cant[l.id];
-                  const stock = catalogo?.[l.id]?.stock;
-                  return (
-                    <div key={l.id} className="item">
-                      <img src={encodeURI(l.foto)} alt="" loading="lazy" />
-                      <div>
-                        <strong>{l.titulo}</strong>
-                        <small>{plata(precioDe(l.id))} c/u</small>
-                      </div>
-                      <div className="q" role="group" aria-label={`Cantidad de ${l.titulo}`}>
-                        <button type="button" aria-label="Menos" title="Sacar uno" onClick={() => onSumar(l.id, -1)}>
-                          −
-                        </button>
-                        <output>{c}</output>
-                        <button type="button" aria-label="Más" title="Sumar uno" onClick={() => onSumar(l.id, 1)} disabled={!libroPedible(l.id) || (typeof stock === 'number' && c >= stock)}>
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-                <a className="link" href="#libros">Sumar otro libro</a>
-              </div>
-            ) : (
-              <p className="vacio">
-                Todavía no elegiste libros. <a className="link" href="#libros">Elegilos en el catálogo</a>
-              </p>
-            )}
             {!listo ? (
               <Acceso cuenta={cuenta} />
             ) : (
               <form onSubmit={pedir} noValidate>
+                <p className="acceso-tit">Tus datos</p>
                 <p className="hola">
                   Pedís como <b>{perfil.nombre || perfil.correo}</b>
                 </p>
