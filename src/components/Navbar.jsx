@@ -23,12 +23,16 @@ export function Navbar({ totalLibros, onCuenta }) {
         <li><a href="#pedido">Envíos</a></li>
       </ul>
       <div className="nav-der">
-        <button type="button" className="btn cuenta-btn" onClick={onCuenta} aria-label="Mi cuenta">
+        <button
+          type="button"
+          className="btn b-rojo cuenta-btn"
+          onClick={onCuenta}
+          aria-label={totalLibros ? `Mi cuenta: ${totalLibros} ${totalLibros === 1 ? 'libro elegido' : 'libros elegidos'}` : 'Mi cuenta'}
+          title="Tu pedido, tus pedidos anteriores y tus datos"
+        >
           <span className="t">Mi </span>cuenta
+          {totalLibros > 0 && <b>{totalLibros}</b>}
         </button>
-        <a className="btn b-rojo pedbtn" href="#pedido">
-          <span className="t">Mi </span>pedido <b>{totalLibros}</b>
-        </a>
       </div>
     </nav>
   );

@@ -118,6 +118,9 @@ export const restablecerContrasena = (token, contrasena) => post('/clientes/rest
 /* ── Pedidos ─────────────────────────────────────────────────────────── */
 export const enviarPedido = async (pedido) => post('/pedidos-web', { ...pedido, tokenTurnstile: await tokenHumano() });
 export const misPedidos = () => vx('/pedidos-web/mios');
+/** «Mis datos»: nombre, WhatsApp y dirección van a su ficha de cliente; condición frente al IVA y CUIT/DNI, aparte. */
+export const guardarMisDatos = (d) => vx('/clientes/yo', { method: 'PATCH', body: JSON.stringify(d) });
+export const guardarDatosFiscales = (d) => vx('/clientes/yo/datos-fiscales', { method: 'PATCH', body: JSON.stringify(d) });
 
 /* ── Cloudflare Turnstile ("no soy un robot"): casi siempre pasa solo ── */
 let turnstileListo;

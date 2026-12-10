@@ -301,3 +301,30 @@ footer a{color:#fff}
 .con-cab .mp-seg b{display:block;color:var(--ink);font-size:16px;letter-spacing:.04em;margin:2px 0}
 .con-cab .mp-total{margin-top:10px}
 .con-cab .modal-cerrar{z-index:2}
+
+/* ── Barra: «Mi cuenta» reemplaza a «Mi pedido» y lleva el contador de libros ── */
+#nav .cuenta-btn.b-rojo{background:var(--rojo);border:0;display:inline-flex;align-items:center;gap:8px}
+#nav .cuenta-btn.b-rojo:hover{background:var(--rojo2)}
+#nav .cuenta-btn b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:99px;background:#fff;color:var(--rojo);font-size:12px;padding:0 6px}
+
+/* ── Pestañas de Mi cuenta ── */
+.cuenta-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--crema);border-radius:12px;padding:4px;margin:0 0 18px}
+.cuenta-tabs button{border:0;background:transparent;border-radius:9px;padding:10px 6px;font:inherit;font-size:13.5px;font-weight:700;color:var(--soft);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.cuenta-tabs button:hover{color:var(--ink)}
+.cuenta-tabs button.activa{background:#fff;color:var(--ink);box-shadow:0 2px 8px #1112141a}
+.cuenta-tabs b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:99px;background:var(--rojo);color:#fff;font-size:11px;padding:0 5px}
+.cuenta-vacio{background:#fff;border:1px dashed #d6cfc2;border-radius:14px;padding:26px 18px;text-align:center}
+.cuenta-vacio p{margin:0 0 14px;color:var(--soft)}
+.mi-pedido{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 16px 16px;box-shadow:0 4px 14px #1112140d}
+.mi-pedido ul{list-style:none;margin:0;padding:0}
+.mi-pedido li{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mi-pedido img{width:48px;height:62px;object-fit:cover;border-radius:6px;background:var(--crema)}
+.mi-pedido-txt b{display:block;font-size:14.5px;line-height:1.25}
+.mi-pedido-txt small{color:var(--soft);font-size:13px}
+.mi-pedido .mp-total{border-top:0;margin:12px 0 14px}
+.mis-datos fieldset{border:1px solid var(--line);background:#fff;border-radius:14px;padding:6px 16px 16px;margin:0 0 14px}
+.mis-datos legend{padding:0 6px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--rojo2)}
+.md-nota{margin:10px 0 0;font-size:12.5px;color:var(--soft)}
+.cuenta-tira{display:block;width:100%;text-align:left;background:#fde8e8;border:1px solid #f7c4c5;color:var(--ink);border-radius:12px;padding:12px 14px;margin:0 0 16px;font:inherit;font-size:14px;cursor:pointer}
+.cuenta-tira:hover{background:#fbdcdc}
+@media (max-width:760px){#nav .cuenta-btn.b-rojo .t{display:inline}}

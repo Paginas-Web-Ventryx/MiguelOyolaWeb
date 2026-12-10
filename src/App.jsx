@@ -21,6 +21,7 @@ export function App() {
   const [catalogo, setCatalogo] = useState(null);
   const cuenta = useCuenta();
   const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  const [pestana, setPestana] = useState(null); // null = la que corresponda (el pedido si hay libros elegidos)
   const [aviso, setAviso] = useState(null);
   const [tokenClave, setTokenClave] = useState(null);
 
@@ -92,14 +93,14 @@ export function App() {
 
   return (
     <CatalogoContext.Provider value={catalogo}>
-      <Navbar totalLibros={totalLibros} onCuenta={() => setCuentaAbierta(true)} />
+      <Navbar totalLibros={totalLibros} onCuenta={() => { setPestana(null); setCuentaAbierta(true); }} />
       <HeroBook3D onLoQuiero={handleLoQuiero} />
       <Marquee />
       <main>
         <NewBookSection onAgregar={(id) => sumar(id, 1)} />
         <CatalogSection onAgregar={(id) => sumar(id, 1)} />
         <AuthorSection />
-        <OrderSection cant={cant} totalLibros={totalLibros} onSumar={sumar} catalogo={catalogo} cuenta={cuenta} onVerMisPedidos={() => setCuentaAbierta(true)} />
+        <OrderSection cant={cant} totalLibros={totalLibros} onSumar={sumar} catalogo={catalogo} cuenta={cuenta} onVerMisPedidos={() => { setPestana('pedidos'); setCuentaAbierta(true); }} />
       </main>
       <Footer />
       <MiCuenta
@@ -108,6 +109,14 @@ export function App() {
         cuenta={cuenta}
         aviso={aviso}
         tokenClave={tokenClave}
+        pestanaInicial={pestana}
+        cant={cant}
+        totalLibros={totalLibros}
+        onSumar={sumar}
+        onIrAlPedido={() => {
+          cerrarCuenta();
+          document.getElementById('pedido')?.scrollIntoView({ behavior: 'smooth' });
+        }}
         onClaveLista={(texto) => {
           setTokenClave(null);
           setAviso({ ok: true, texto });
