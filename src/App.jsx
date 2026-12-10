@@ -1,0 +1,105 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { LIBROS } from './data/libros';
+import { useLocalStorageState } from './hooks/useLocalStorageState';
+import { useScrollReveal } from './hooks/useScrollReveal';
+import { useCuenta } from './hooks/useCuenta';
+import { cargarCatalogo, verificarCorreo } from './ventryx';
+import { Navbar } from './components/Navbar';
+import { HeroBook3D } from './components/HeroBook3D';
+import { Marquee } from './components/Marquee';
+import { NewBookSection } from './components/NewBookSection';
+import { CatalogSection } from './components/CatalogSection';
+import { AuthorSection } from './components/AuthorSection';
+import { OrderSection } from './components/OrderSection';
+import { MiCuenta } from './components/MiCuenta';
+import { Footer } from './components/Footer';
+
+export function App() {
+  useScrollReveal();
+  const [cant, setCant] = useLocalStorageState('mo-pedido', {});
+  const [catalogo, setCatalogo] = useState(null);
+  const cuenta = useCuenta();
+  const [cuentaAbierta, setCuentaAbierta] = useState(false);
+  const [aviso, setAviso] = useState(null);
+  const [tokenClave, setTokenClave] = useState(null);
+
+  // Precio y stock de cada libro salen de Ventryx (si no responde, se muestran los de la página y no se puede pedir).
+  useEffect(() => {
+    cargarCatalogo().then(setCatalogo).catch(() => setCatalogo({}));
+  }, []);
+
+  // Enlaces de los correos: /cuenta/verificar?token= → ?verificar=, /restablecer-clave?token= → ?restablecer= (vercel.json).
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    const verificar = q.get('verificar');
+    const restablecer = q.get('restablecer');
+    if (!verificar && !restablecer) return;
+    history.replaceState(null, '', location.pathname);
+    setCuentaAbierta(true);
+    if (restablecer) return setTokenClave(restablecer);
+    verificarCorreo(verificar)
+      .then(() => {
+        setAviso({ ok: true, texto: '¡Correo confirmado! Ya podés hacer tu pedido.' });
+        cuenta.recargar();
+      })
+      .catch((e) => setAviso({ ok: false, texto: e.message }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const totalLibros = useMemo(() => LIBROS.reduce((s, l) => s + (cant[l.id] || 0), 0), [cant]);
+
+  const sumar = useCallback(
+    (id, d = 1) => {
+      const info = catalogo?.[id];
+      if (d > 0 && info?.sinStock) return;
+      const tope = typeof info?.stock === 'number' ? Math.min(50, info.stock) : 50;
+      setCant((prev) => {
+        const nextVal = Math.max(0, Math.min(tope, (prev[id] || 0) + d));
+        if (!nextVal) {
+          const { [id]: _, ...rest } = prev;
+          return rest;
+        }
+        return { ...prev, [id]: nextVal };
+      });
+    },
+    [setCant, catalogo],
+  );
+
+  const handleLoQuiero = useCallback(() => {
+    sumar('cuando', 1);
+    document.getElementById('pedido')?.scrollIntoView({ behavior: 'smooth' });
+  }, [sumar]);
+
+  const cerrarCuenta = useCallback(() => {
+    setCuentaAbierta(false);
+    setAviso(null);
+    setTokenClave(null);
+  }, []);
+
+  return (
+    <>
+      <Navbar totalLibros={totalLibros} onCuenta={() => setCuentaAbierta(true)} />
+      <HeroBook3D onLoQuiero={handleLoQuiero} />
+      <Marquee />
+      <main>
+        <NewBookSection onAgregar={(id) => sumar(id, 1)} />
+        <CatalogSection onAgregar={(id) => sumar(id, 1)} />
+        <AuthorSection />
+        <OrderSection cant={cant} totalLibros={totalLibros} onSumar={sumar} catalogo={catalogo} cuenta={cuenta} onVerMisPedidos={() => setCuentaAbierta(true)} />
+      </main>
+      <Footer />
+      <MiCuenta
+        abierta={cuentaAbierta}
+        onCerrar={cerrarCuenta}
+        cuenta={cuenta}
+        aviso={aviso}
+        tokenClave={tokenClave}
+        onClaveLista={(texto) => {
+          setTokenClave(null);
+          setAviso({ ok: true, texto });
+        }}
+      />
+    </>
+  );
+}
+export default App;
