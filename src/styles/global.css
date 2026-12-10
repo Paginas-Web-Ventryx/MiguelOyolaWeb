@@ -268,3 +268,36 @@ footer a{color:#fff}
 .modal-info{overflow:visible}
 .cuenta-card{width:min(520px,100%);padding:32px 28px}
 @media (max-width:680px){.modal-card{max-height:none}.modal-foto{max-height:40vh;height:40vh}}
+
+/* ── Mi cuenta con sesión: cabecera oscura + pedidos en tarjetas (estilo transporte-chiarottin) ── */
+.cuenta-card.con-cab{padding:0;background:var(--papel)}
+.cuenta-cab{position:relative;background:var(--negro);color:#fff;padding:30px 26px 18px;overflow:hidden}
+.cuenta-cab::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,#ffffff17 1px,transparent 0);background-size:22px 22px;pointer-events:none}
+.cuenta-cab::after{content:"";position:absolute;width:220px;height:220px;right:-80px;top:-90px;border-radius:50%;background:var(--rojo);opacity:.28;filter:blur(40px);pointer-events:none}
+.cuenta-yo{position:relative;z-index:1;display:flex;align-items:center;gap:14px;padding-right:40px}
+.cuenta-ini{flex:none;width:56px;height:56px;border-radius:16px;background:var(--rojo);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:0 8px 20px #e3262b55}
+.cuenta-tit{margin:0;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#ff8a8d}
+.cuenta-cab h3{margin:2px 0 0;font-size:22px;line-height:1.15;color:#fff}
+.cuenta-mail{margin:2px 0 0;font-size:13px;color:#ffffffb3;word-break:break-all}
+.cuenta-pie{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid #ffffff1f;font-size:13px;color:#ffffffcc}
+.cuenta-salir{background:#ffffff14;border:1px solid #ffffff2e;color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.cuenta-salir:hover{background:#ffffff26}
+.cuenta-cuerpo{padding:22px 22px 28px}
+.cuenta-sec{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.cuenta-sec::before{content:"";width:5px;height:16px;border-radius:9px;background:var(--rojo)}
+.con-cab .mis-pedidos{gap:14px}
+.con-cab .mp{background:#fff;color:var(--ink);border:1px solid var(--line);border-left:5px solid #9aa4b5;border-radius:14px;padding:16px 16px 14px;box-shadow:0 4px 14px #1112140d}
+.con-cab .mp.e-nuevo{border-left-color:var(--azul)}.con-cab .mp.e-conf{border-left-color:#c98a2b}.con-cab .mp.e-ok{border-left-color:var(--verde)}.con-cab .mp.e-mal{border-left-color:var(--rojo2)}
+.con-cab .mp-cab{align-items:flex-start}
+.con-cab .mp-fecha{margin:2px 0 0}
+.con-cab .mp.e-nuevo .mp-estado{background:#e8eefb;color:var(--azul)}.con-cab .mp.e-conf .mp-estado{background:#f3ead9;color:#7a4b12}.con-cab .mp.e-ok .mp-estado{background:#e3f3ea;color:var(--verde)}.con-cab .mp.e-mal .mp-estado{background:#fde8e8;color:var(--rojo2)}
+.con-cab .mp-items{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.mp-cant{display:inline-block;min-width:30px;text-align:center;font-weight:800;font-size:12px;background:var(--crema);border-radius:6px;padding:2px 6px;margin-right:6px}
+.con-cab .mp-envio{background:var(--papel);border-radius:10px;padding:10px 12px;margin:0 0 4px;font-size:13.5px}
+.con-cab .mp-envio p{margin:4px 0 0;color:var(--soft)}
+.mp-envio-cab{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.mp-envio-estado{font-size:12px;font-weight:700;color:var(--verde);background:#e3f3ea;border-radius:999px;padding:2px 9px}
+.con-cab .mp-seg{margin:10px 0 0;background:#fff;border:1px dashed #d6cfc2;border-radius:8px;padding:8px 10px;color:var(--soft);font-size:12.5px}
+.con-cab .mp-seg b{display:block;color:var(--ink);font-size:16px;letter-spacing:.04em;margin:2px 0}
+.con-cab .mp-total{margin-top:10px}
+.con-cab .modal-cerrar{z-index:2}

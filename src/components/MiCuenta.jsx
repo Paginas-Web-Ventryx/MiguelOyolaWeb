@@ -12,6 +12,8 @@ const ESTADO = {
 };
 const ENVIO = { SUCURSAL: 'Envío a sucursal', DOMICILIO: 'Envío a domicilio', RETIRO: 'Retiro en persona' };
 const ESTADO_ENVIO = { SIN_MANDAR: 'Preparando el envío', EN_CORREO: 'En manos del correo', DESPACHADO: 'Despachado' };
+const iniciales = (texto = '') =>
+  texto.split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '·';
 const fecha = (iso) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function destinoDe(p) {
@@ -22,14 +24,18 @@ function destinoDe(p) {
   return '';
 }
 
-function Pedidos() {
+function Pedidos({ onCantidad }) {
   const [lista, setLista] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => {
     misPedidos()
-      .then((l) => setLista(Array.isArray(l) ? l : []))
+      .then((l) => {
+        const lista = Array.isArray(l) ? l : [];
+        setLista(lista);
+        onCantidad?.(lista.length);
+      })
       .catch((e) => setErr(e.message));
-  }, []);
+  }, [onCantidad]);
 
   if (err) return <p className="err">{err}</p>;
   if (!lista) return <p className="vacio">Buscando tus pedidos…</p>;
@@ -40,31 +46,36 @@ function Pedidos() {
       {lista.map((p) => {
         const [texto, clase] = ESTADO[p.estado] || [p.estado, 'e-nuevo'];
         return (
-          <li key={p.codigoSeguimiento} className="mp">
+          <li key={p.codigoSeguimiento} className={`mp ${clase}`}>
             <div className="mp-cab">
-              <b className="mp-cod">{p.codigoSeguimiento}</b>
-              <span className={`mp-estado ${clase}`}>{texto}</span>
+              <div>
+                <b className="mp-cod">{p.codigoSeguimiento}</b>
+                <p className="mp-fecha">{fecha(p.creadoEn)}</p>
+              </div>
+              <span className="mp-estado">{texto}</span>
             </div>
-            <p className="mp-fecha">{fecha(p.creadoEn)}</p>
             <ul className="mp-items">
               {p.items.map((i, n) => (
                 <li key={n}>
-                  {i.cantidad} × {i.descripcion}
+                  <span className="mp-cant">{i.cantidad}×</span> {i.descripcion}
                 </li>
               ))}
             </ul>
             {p.envioTipo && (
-              <p className="mp-envio">
-                {ENVIO[p.envioTipo]}
-                {destinoDe(p) && ` · ${destinoDe(p)}`}
-                {p.envioEstado && p.estado !== 'RECHAZADO' && <em> — {ESTADO_ENVIO[p.envioEstado]}</em>}
-              </p>
-            )}
-            {p.envioSeguimiento && (
-              <p className="mp-seg">
-                Seguimiento del correo: <b>{p.envioSeguimiento}</b>
-                <small>Buscalo en la web de Correo Argentino para ver por dónde va.</small>
-              </p>
+              <div className="mp-envio">
+                <div className="mp-envio-cab">
+                  <b>{ENVIO[p.envioTipo]}</b>
+                  {p.envioEstado && p.estado !== 'RECHAZADO' && <span className="mp-envio-estado">{ESTADO_ENVIO[p.envioEstado]}</span>}
+                </div>
+                {destinoDe(p) && <p>{destinoDe(p)}</p>}
+                {p.envioSeguimiento && (
+                  <p className="mp-seg">
+                    Seguimiento del correo
+                    <b>{p.envioSeguimiento}</b>
+                    <small>Buscalo en la web de Correo Argentino para ver por dónde va.</small>
+                  </p>
+                )}
+              </div>
             )}
             {p.estado === 'RECHAZADO' && p.motivoRechazo && <p className="err">Motivo: {p.motivoRechazo}</p>}
             <div className="mp-total">
@@ -105,6 +116,7 @@ function NuevaClave({ token, onListo }) {
 /** Ventana "Mi cuenta": ingresar si hace falta, y los pedidos con su estado y el seguimiento del envío. */
 export function MiCuenta({ abierta, onCerrar, cuenta, aviso, tokenClave, onClaveLista }) {
   const { perfil } = cuenta;
+  const [cantidad, setCantidad] = useState(null);
   useEffect(() => {
     if (!abierta) return;
     const esc = (e) => e.key === 'Escape' && onCerrar();
@@ -116,23 +128,37 @@ export function MiCuenta({ abierta, onCerrar, cuenta, aviso, tokenClave, onClave
 
   return (
     <div className="modal abierto cuenta-modal" role="dialog" aria-modal="true" aria-label="Mi cuenta" onClick={(e) => e.target === e.currentTarget && onCerrar()}>
-      <div className="modal-card cuenta-card">
+      <div className={`modal-card cuenta-card${listo && !tokenClave ? ' con-cab' : ''}`}>
         <button type="button" className="modal-cerrar" aria-label="Cerrar" onClick={onCerrar}>
           ×
         </button>
-        <h3>Mi cuenta</h3>
-        {aviso && <p className={aviso.ok ? 'ok-msg' : 'err'} style={{ margin: '0 0 12px' }}>{aviso.texto}</p>}
+        {!(listo && !tokenClave) && <h3>Mi cuenta</h3>}
+        {aviso && !(listo && !tokenClave) && <p className={aviso.ok ? 'ok-msg' : 'err'} style={{ margin: '0 0 12px' }}>{aviso.texto}</p>}
         {tokenClave ? (
           <NuevaClave token={tokenClave} onListo={onClaveLista} />
         ) : listo ? (
           <>
-            <p className="hola">
-              Hola, <b>{perfil.nombre || perfil.correo}</b>.{' '}
-              <button type="button" className="link" onClick={salir}>
-                Cerrar sesión
-              </button>
-            </p>
-            <Pedidos />
+            <header className="cuenta-cab">
+              <div className="cuenta-yo">
+                <span className="cuenta-ini" aria-hidden="true">{iniciales(perfil.nombre || perfil.correo)}</span>
+                <div>
+                  <p className="cuenta-tit">Mi cuenta</p>
+                  <h3>{perfil.nombre || perfil.correo}</h3>
+                  {perfil.nombre && perfil.correo && <p className="cuenta-mail">{perfil.correo}</p>}
+                </div>
+              </div>
+              <div className="cuenta-pie">
+                <span>{cantidad == null ? 'Tus pedidos' : cantidad === 1 ? '1 pedido' : `${cantidad} pedidos`}</span>
+                <button type="button" className="cuenta-salir" onClick={salir} title="Cierra la sesión en este equipo">
+                  Cerrar sesión
+                </button>
+              </div>
+            </header>
+            <div className="cuenta-cuerpo">
+              {aviso && <p className={aviso.ok ? 'ok-msg' : 'err'} style={{ margin: '0 0 12px' }}>{aviso.texto}</p>}
+              <h4 className="cuenta-sec">Mis pedidos</h4>
+              <Pedidos onCantidad={setCantidad} />
+            </div>
           </>
         ) : (
           <Acceso cuenta={cuenta} titulo="Ingresá a tu cuenta" />
