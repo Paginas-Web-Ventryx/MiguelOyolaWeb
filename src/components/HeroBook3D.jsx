@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { CONFIG, plata } from '../data/libros';
+import { plata } from '../data/libros';
+import { useLibro } from '../precios';
 
 function fondoPuzzle(c, W, H, base) {
   c.fillStyle = base;
@@ -190,6 +191,7 @@ const nuevoCanvas = (w, h, fn, ...args) => {
 };
 
 export function HeroBook3D({ onLoQuiero }) {
+  const { precio } = useLibro('cuando');
   const heroRef = useRef(null);
   const canvasRef = useRef(null);
   const [sin3D, setSin3D] = useState(false);
@@ -582,7 +584,7 @@ export function HeroBook3D({ onLoQuiero }) {
           cuando la respuesta no llega como esperabas, Dios igual está obrando.
         </p>
         <div className="precio">
-          <b>{plata(CONFIG.precio)}</b>
+          <b>{plata(precio)}</b>
           <span>Envíos a todo el país</span>
         </div>
         <div className="ctas">

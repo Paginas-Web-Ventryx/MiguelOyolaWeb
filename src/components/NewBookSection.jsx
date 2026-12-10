@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { CONFIG, plata } from '../data/libros';
+import { plata } from '../data/libros';
+import { useLibro } from '../precios';
 
 export function NewBookSection({ onAgregar }) {
+  const { precio } = useLibro('cuando');
   const [agregado, setAgregado] = useState(false);
 
   const handleAgregar = () => {
@@ -42,7 +44,7 @@ export function NewBookSection({ onAgregar }) {
           </ul>
           <div className="ctas">
             <button type="button" className="btn b-rojo" onClick={handleAgregar}>
-              {agregado ? '¡Agregado!' : `Agregar al pedido · ${plata(CONFIG.precio)}`}
+              {agregado ? '¡Agregado!' : `Agregar al pedido · ${plata(precio)}`}
             </button>
           </div>
         </div>

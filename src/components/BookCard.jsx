@@ -1,8 +1,10 @@
 import { memo, useState } from 'react';
-import { CONFIG, plata } from '../data/libros';
+import { plata } from '../data/libros';
+import { useLibro } from '../precios';
 
 export const BookCard = memo(function BookCard({ libro, onVer, onAgregar }) {
   const [agregado, setAgregado] = useState(false);
+  const { precio, sinStock } = useLibro(libro.id);
 
   const handleAgregar = () => {
     onAgregar(libro.id);
@@ -26,9 +28,9 @@ export const BookCard = memo(function BookCard({ libro, onVer, onAgregar }) {
         <h3 onClick={() => onVer(libro)}>{libro.titulo}</h3>
         <span className="sub">{libro.sub}</span>
         <div className="pie">
-          <b>{plata(CONFIG.precio)}</b>
-          <button type="button" className="btn b-rojo" onClick={handleAgregar}>
-            {agregado ? '¡Agregado!' : 'Agregar'}
+          <b>{plata(precio)}</b>
+          <button type="button" className="btn b-rojo" onClick={handleAgregar} disabled={sinStock} title={sinStock ? 'Sin stock por ahora' : 'Agregar al pedido'}>
+            {sinStock ? 'Sin stock' : agregado ? '¡Agregado!' : 'Agregar'}
           </button>
         </div>
       </div>

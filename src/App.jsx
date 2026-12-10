@@ -4,6 +4,7 @@ import { useLocalStorageState } from './hooks/useLocalStorageState';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { useCuenta } from './hooks/useCuenta';
 import { cargarCatalogo, verificarCorreo } from './ventryx';
+import { CatalogoContext } from './precios';
 import { Navbar } from './components/Navbar';
 import { HeroBook3D } from './components/HeroBook3D';
 import { Marquee } from './components/Marquee';
@@ -77,7 +78,7 @@ export function App() {
   }, []);
 
   return (
-    <>
+    <CatalogoContext.Provider value={catalogo}>
       <Navbar totalLibros={totalLibros} onCuenta={() => setCuentaAbierta(true)} />
       <HeroBook3D onLoQuiero={handleLoQuiero} />
       <Marquee />
@@ -99,7 +100,7 @@ export function App() {
           setAviso({ ok: true, texto });
         }}
       />
-    </>
+    </CatalogoContext.Provider>
   );
 }
 export default App;

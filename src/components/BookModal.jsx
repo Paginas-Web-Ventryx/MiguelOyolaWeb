@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CATS, CONFIG, plata } from '../data/libros';
+import { CATS, plata } from '../data/libros';
+import { useLibro } from '../precios';
 
 export function BookModal({ libro, onClose, onAgregar }) {
   const [abierto, setAbierto] = useState(false);
   const [agregado, setAgregado] = useState(false);
+  const { precio, sinStock } = useLibro(libro?.id);
 
   useEffect(() => {
     if (!libro) {
@@ -61,9 +63,9 @@ export function BookModal({ libro, onClose, onAgregar }) {
           <span className="modal-sub">{libro.sub}</span>
           <p className="modal-desc">{libro.desc}</p>
           <div className="modal-pie">
-            <b>{plata(CONFIG.precio)}</b>
-            <button type="button" className="btn b-rojo" onClick={handleAgregar}>
-              {agregado ? '¡Agregado!' : 'Agregar al pedido'}
+            <b>{plata(precio)}</b>
+            <button type="button" className="btn b-rojo" onClick={handleAgregar} disabled={sinStock}>
+              {sinStock ? 'Sin stock' : agregado ? '¡Agregado!' : 'Agregar al pedido'}
             </button>
           </div>
         </div>
