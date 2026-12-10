@@ -178,12 +178,13 @@ const cargarGoogle = () =>
       }));
 
 /** Dibuja el botón de Google en `caja`. Devuelve false si Google no está disponible (queda el ingreso con correo). */
-export async function botonGoogle(caja, alIngresar, alFallar) {
+export async function botonGoogle(caja, alIngresar, alFallar, alEmpezar = () => {}) {
   try {
     await cargarGoogle();
     window.google.accounts.id.initialize({
       client_id: GOOGLE_ID,
       callback: async (r) => {
+        alEmpezar();
         try {
           await ingresarConGoogle(r.credential);
           alIngresar();

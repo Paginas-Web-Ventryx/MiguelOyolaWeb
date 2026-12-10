@@ -6,6 +6,8 @@ export function useCuenta() {
   const [conSesion, setConSesion] = useState(haySesion);
   const [perfil, setPerfil] = useState(null);
   const [cargando, setCargando] = useState(haySesion);
+  // Entrando (correo o Google): compartido entre la sección de pedido y «Mi cuenta», así el cargador se ve en las dos.
+  const [ingresando, setIngresando] = useState(false);
 
   const recargar = useCallback(async () => {
     if (!haySesion()) {
@@ -31,5 +33,5 @@ export function useCuenta() {
     recargar();
   }, [conSesion, recargar]);
 
-  return { perfil, cargando, recargar };
+  return { perfil, cargando, recargar, ingresando, setIngresando };
 }

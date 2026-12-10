@@ -1,27 +1,49 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { botonGoogle, correoConfirmado, ingresar, olvideContrasena, reenviarConfirmacion, salir } from '../ventryx';
 
 /** Ingresar / crear cuenta (correo o Google). Si ya hay sesión sin correo confirmado, muestra cómo confirmarlo. */
 export function Acceso({ cuenta, titulo = 'Para pedir, ingresá a tu cuenta' }) {
-  const { perfil, cargando, recargar } = cuenta;
+  const { perfil, cargando, recargar, ingresando: enviando, setIngresando: setEnviando } = cuenta;
   const [nueva, setNueva] = useState(false);
   const [f, setF] = useState({ nombre: '', telefono: '', correo: '', contrasena: '' });
   const [err, setErr] = useState('');
   const [ok, setOk] = useState('');
-  const [enviando, setEnviando] = useState(false);
   const [conGoogle, setConGoogle] = useState(false);
   const cajaGoogle = useRef(null);
+  const id = useId(); // Acceso está dos veces en la página (pedido y «Mi cuenta»): ids únicos.
 
   useEffect(() => {
-    if (perfil || cargando || !cajaGoogle.current) return;
+    if (perfil || cargando || enviando || !cajaGoogle.current) return;
     let vivo = true;
-    botonGoogle(cajaGoogle.current, recargar, (m) => setErr(m)).then((hay) => vivo && setConGoogle(hay));
+    botonGoogle(
+      cajaGoogle.current,
+      async () => {
+        await recargar();
+        setEnviando(false);
+      },
+      (m) => {
+        setErr(m);
+        setEnviando(false);
+      },
+      () => {
+        setErr('');
+        setEnviando(true);
+      },
+    ).then((hay) => vivo && setConGoogle(hay));
     return () => {
       vivo = false;
     };
-  }, [perfil, cargando, recargar]);
+  }, [perfil, cargando, enviando, recargar]);
 
-  if (cargando) return <p className="vacio">Revisando tu cuenta…</p>;
+  // Mientras entra (correo o Google) y se trae el perfil: un cargador en lugar del formulario.
+  if (cargando || enviando) {
+    return (
+      <div className="cargador" role="status" aria-live="polite">
+        <span className="giro" aria-hidden="true" />
+        <p>{enviando ? 'Ingresando a tu cuenta…' : 'Revisando tu cuenta…'}</p>
+      </div>
+    );
+  }
 
   if (perfil && !correoConfirmado(perfil)) {
     return (
@@ -108,23 +130,23 @@ export function Acceso({ cuenta, titulo = 'Para pedir, ingresá a tu cuenta' }) 
         {nueva && (
           <div className="dos">
             <div>
-              <label className="l" htmlFor="ac-nombre">Nombre y apellido</label>
-              <input className="in" id="ac-nombre" autoComplete="name" maxLength={120} {...campo('nombre')} />
+              <label className="l" htmlFor={id + 'ac-nombre'}>Nombre y apellido</label>
+              <input className="in" id={id + 'ac-nombre'} autoComplete="name" maxLength={120} {...campo('nombre')} />
             </div>
             <div>
-              <label className="l" htmlFor="ac-tel">WhatsApp</label>
-              <input className="in" id="ac-tel" type="tel" autoComplete="tel" maxLength={40} {...campo('telefono')} />
+              <label className="l" htmlFor={id + 'ac-tel'}>WhatsApp</label>
+              <input className="in" id={id + 'ac-tel'} type="tel" autoComplete="tel" maxLength={40} {...campo('telefono')} />
             </div>
           </div>
         )}
-        <label className="l" htmlFor="ac-correo">Correo</label>
-        <input className="in" id="ac-correo" type="email" autoComplete="email" maxLength={160} {...campo('correo')} />
-        <label className="l" htmlFor="ac-clave">Contraseña{nueva ? ' (mínimo 8 caracteres)' : ''}</label>
-        <input className="in" id="ac-clave" type="password" autoComplete={nueva ? 'new-password' : 'current-password'} maxLength={128} {...campo('contrasena')} />
+        <label className="l" htmlFor={id + 'ac-correo'}>Correo</label>
+        <input className="in" id={id + 'ac-correo'} type="email" autoComplete="email" maxLength={160} {...campo('correo')} />
+        <label className="l" htmlFor={id + 'ac-clave'}>Contraseña{nueva ? ' (mínimo 8 caracteres)' : ''}</label>
+        <input className="in" id={id + 'ac-clave'} type="password" autoComplete={nueva ? 'new-password' : 'current-password'} maxLength={128} {...campo('contrasena')} />
         <p className="err" role="alert">{err}</p>
         {ok && <p className="ok-msg">{ok}</p>}
-        <button className="btn b-rojo ancho" type="submit" disabled={enviando}>
-          {enviando ? 'Un segundito…' : nueva ? 'Crear mi cuenta' : 'Ingresar'}
+        <button className="btn b-rojo ancho" type="submit">
+          {nueva ? 'Crear mi cuenta' : 'Ingresar'}
         </button>
         {!nueva && (
           <button type="button" className="link" onClick={olvide}>
