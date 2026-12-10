@@ -3,7 +3,7 @@ import { plata } from '../data/libros';
 import { useLibro } from '../precios';
 
 export function NewBookSection({ onAgregar }) {
-  const { precio } = useLibro('cuando');
+  const { precio, sinStock, oculto } = useLibro('cuando');
   const [agregado, setAgregado] = useState(false);
 
   const handleAgregar = () => {
@@ -43,8 +43,8 @@ export function NewBookSection({ onAgregar }) {
             <li>Envíos a todo el país</li>
           </ul>
           <div className="ctas">
-            <button type="button" className="btn b-rojo" onClick={handleAgregar}>
-              {agregado ? '¡Agregado!' : `Agregar al pedido · ${plata(precio)}`}
+            <button type="button" className="btn b-rojo" onClick={handleAgregar} disabled={sinStock}>
+              {oculto ? 'No disponible por ahora' : sinStock ? 'Sin stock' : agregado ? '¡Agregado!' : `Agregar al pedido · ${plata(precio)}`}
             </button>
           </div>
         </div>

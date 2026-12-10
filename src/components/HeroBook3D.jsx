@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { plata } from '../data/libros';
-import { useLibro } from '../precios';
+import { useLibro, useLibrosPublicados } from '../precios';
 
 function fondoPuzzle(c, W, H, base) {
   c.fillStyle = base;
@@ -191,7 +191,8 @@ const nuevoCanvas = (w, h, fn, ...args) => {
 };
 
 export function HeroBook3D({ onLoQuiero }) {
-  const { precio } = useLibro('cuando');
+  const { precio, sinStock, oculto } = useLibro('cuando');
+  const cantidadLibros = useLibrosPublicados().length;
   const heroRef = useRef(null);
   const canvasRef = useRef(null);
   const [sin3D, setSin3D] = useState(false);
@@ -588,11 +589,11 @@ export function HeroBook3D({ onLoQuiero }) {
           <span>Envíos a todo el país</span>
         </div>
         <div className="ctas">
-          <button type="button" className="btn b-rojo" onClick={onLoQuiero}>
-            Lo quiero
+          <button type="button" className="btn b-rojo" onClick={onLoQuiero} disabled={sinStock}>
+            {oculto ? 'No disponible' : sinStock ? 'Sin stock' : 'Lo quiero'}
           </button>
           <a className="btn b-ghost" href="#libros">
-            Ver los 18 libros
+            Ver los {cantidadLibros} libros
           </a>
         </div>
       </div>

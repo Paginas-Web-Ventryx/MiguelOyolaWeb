@@ -4,7 +4,7 @@ import { useLocalStorageState } from './hooks/useLocalStorageState';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { useCuenta } from './hooks/useCuenta';
 import { cargarCatalogo, verificarCorreo } from './ventryx';
-import { CatalogoContext } from './precios';
+import { CatalogoContext, publicado } from './precios';
 import { Navbar } from './components/Navbar';
 import { HeroBook3D } from './components/HeroBook3D';
 import { Marquee } from './components/Marquee';
@@ -47,12 +47,21 @@ export function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Libro que Miguel ocultó en Ventryx: sale del pedido guardado en este navegador.
+  useEffect(() => {
+    if (!catalogo || !Object.keys(catalogo).length) return;
+    setCant((prev) => {
+      const quedan = Object.fromEntries(Object.entries(prev).filter(([id]) => publicado(catalogo, id)));
+      return Object.keys(quedan).length === Object.keys(prev).length ? prev : quedan;
+    });
+  }, [catalogo, setCant]);
+
   const totalLibros = useMemo(() => LIBROS.reduce((s, l) => s + (cant[l.id] || 0), 0), [cant]);
 
   const sumar = useCallback(
     (id, d = 1) => {
       const info = catalogo?.[id];
-      if (d > 0 && info?.sinStock) return;
+      if (d > 0 && (info?.sinStock || !publicado(catalogo, id))) return;
       const tope = typeof info?.stock === 'number' ? Math.min(50, info.stock) : 50;
       setCant((prev) => {
         const nextVal = Math.max(0, Math.min(tope, (prev[id] || 0) + d));

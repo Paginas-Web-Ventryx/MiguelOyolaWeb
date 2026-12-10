@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CATS, LIBROS, norm } from '../data/libros';
+import { CATS, norm } from '../data/libros';
+import { useLibrosPublicados } from '../precios';
 import { BookCard } from './BookCard';
 import { BookModal } from './BookModal';
 
@@ -7,12 +8,13 @@ export function CatalogSection({ onAgregar }) {
   const [catActiva, setCatActiva] = useState('todos');
   const [busqueda, setBusqueda] = useState('');
   const [libroModal, setLibroModal] = useState(null);
+  const LIBROS = useLibrosPublicados();
 
   const conteos = useMemo(() => {
     const map = { todos: LIBROS.length };
     for (const l of LIBROS) map[l.cat] = (map[l.cat] || 0) + 1;
     return map;
-  }, []);
+  }, [LIBROS]);
 
   const librosFiltrados = useMemo(() => {
     const q = norm(busqueda.trim());
@@ -21,7 +23,7 @@ export function CatalogSection({ onAgregar }) {
         (catActiva === 'todos' || l.cat === catActiva) &&
         (!q || norm(`${l.titulo} ${l.sub} ${l.desc}`).includes(q))
     );
-  }, [catActiva, busqueda]);
+  }, [LIBROS, catActiva, busqueda]);
 
   return (
     <section className="band" id="libros">

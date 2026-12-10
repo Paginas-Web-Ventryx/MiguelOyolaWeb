@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONFIG, LIBROS, plata } from '../data/libros';
 import { correoConfirmado, cotizarEnvio, enviarPedido, opcionesEnvio, sucursales as buscarSucursales } from '../ventryx';
 import { Acceso } from './Acceso';
+import { publicado } from '../precios';
 
 const TIPOS = [
   { tipo: 'SUCURSAL', clave: 'sucursal', titulo: 'Correo Argentino a sucursal', sub: 'Lo retirás en la sucursal que elijas.' },
@@ -32,7 +33,7 @@ export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onV
   const refErr = useRef(null);
 
   const precioDe = (id) => catalogo?.[id]?.precio || CONFIG.precio;
-  const libroPedible = (id) => !catalogo || !catalogo[id]?.sinStock;
+  const libroPedible = (id) => publicado(catalogo, id) && !catalogo?.[id]?.sinStock;
 
   // Qué ofrece Miguel (sucursal / domicilio / retiro). Sin configuración: se coordina después.
   useEffect(() => {
