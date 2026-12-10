@@ -25,9 +25,19 @@ function destinoDe(p) {
   return '';
 }
 
+// Filtros de «Mis pedidos»: confirmado y preparado van juntos (para el cliente es lo mismo).
+const FILTROS = [
+  ['todos', 'Todos', () => true],
+  ['NUEVO', 'Recibidos', (p) => p.estado === 'NUEVO'],
+  ['CONFIRMADO', 'Confirmados', (p) => p.estado === 'ATENDIDO' || p.estado === 'REMITIDO'],
+  ['FACTURADO', 'Facturados', (p) => p.estado === 'FACTURADO'],
+  ['RECHAZADO', 'Rechazados', (p) => p.estado === 'RECHAZADO'],
+];
+
 function Pedidos({ onCantidad }) {
   const [lista, setLista] = useState(null);
   const [err, setErr] = useState('');
+  const [filtro, setFiltro] = useState('todos');
   useEffect(() => {
     misPedidos()
       .then((l) => {
@@ -42,9 +52,24 @@ function Pedidos({ onCantidad }) {
   if (!lista) return <p className="vacio">Buscando tus pedidos…</p>;
   if (!lista.length) return <p className="vacio">Todavía no hiciste pedidos. Cuando pidas, los ves acá.</p>;
 
+  // Solo los estados que tiene; si tiene de un solo estado, no hace falta filtrar.
+  const filtros = FILTROS.map(([k, texto, cumple]) => [k, texto, cumple, lista.filter(cumple).length]).filter(([k, , , n]) => k === 'todos' || n > 0);
+  const cumple = (FILTROS.find(([k]) => k === filtro) || FILTROS[0])[2];
+  const visibles = lista.filter(cumple);
+
   return (
+    <>
+    {filtros.length > 2 && (
+      <div className="mp-filtros" role="group" aria-label="Filtrar por estado">
+        {filtros.map(([k, texto, , n]) => (
+          <button key={k} type="button" aria-pressed={filtro === k} className={filtro === k ? 'activo' : ''} onClick={() => setFiltro(k)} title={`Ver ${texto.toLowerCase()}`}>
+            {texto} <span>{n}</span>
+          </button>
+        ))}
+      </div>
+    )}
     <ul className="mis-pedidos">
-      {lista.map((p) => {
+      {visibles.map((p) => {
         const [texto, clase] = ESTADO[p.estado] || [p.estado, 'e-nuevo'];
         return (
           <li key={p.codigoSeguimiento} className={`mp ${clase}`}>
@@ -87,6 +112,7 @@ function Pedidos({ onCantidad }) {
         );
       })}
     </ul>
+    </>
   );
 }
 
