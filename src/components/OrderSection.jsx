@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CONFIG, LIBROS, norm, plata } from '../data/libros';
+import { CONFIG, LIBROS, plata } from '../data/libros';
 import { correoConfirmado, cotizarEnvio, enviarPedido, opcionesEnvio, sucursales as buscarSucursales } from '../ventryx';
 import { Acceso } from './Acceso';
 
@@ -13,7 +13,6 @@ const soloCp = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').sl
 /** Pedido: libros, cómo lo recibís (precios del correo cotizados por el sistema) y la cuenta del cliente. */
 export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onVerMisPedidos }) {
   const { perfil } = cuenta;
-  const [qPedido, setQPedido] = useState('');
   const [opciones, setOpciones] = useState(null);
   const [tipo, setTipo] = useState('');
   const [provincia, setProvincia] = useState('');
@@ -84,11 +83,6 @@ export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onV
       vivo = false;
     };
   }, [tipo, provincia]);
-
-  const librosVisibles = useMemo(() => {
-    const q = norm(qPedido.trim());
-    return LIBROS.filter((l) => !q || norm(`${l.titulo} ${l.sub}`).includes(q));
-  }, [qPedido]);
 
   const provincias = useMemo(
     () => Object.entries(opciones?.provincias || {}).sort((a, b) => a[1].localeCompare(b[1], 'es')),
@@ -207,61 +201,7 @@ export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onV
         <div className="ped">
           <div className="caja rv">
             <h3>
-              <em>1</em>Tus libros
-            </h3>
-            <div className="buscar-wrap" style={{ maxWidth: 'none', marginBottom: 10 }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <input
-                className="buscar"
-                type="search"
-                placeholder="Filtrar libros en el pedido..."
-                aria-label="Filtrar libros en el pedido"
-                value={qPedido}
-                onChange={(e) => setQPedido(e.target.value)}
-              />
-            </div>
-
-            <div className="items-lista">
-              {librosVisibles.length ? (
-                librosVisibles.map((l) => {
-                  const c = cant[l.id] || 0;
-                  const stock = catalogo?.[l.id]?.stock;
-                  const pedible = libroPedible(l.id);
-                  return (
-                    <div key={l.id} className={`item${c ? ' elegido' : ''}${pedible ? '' : ' agotado'}`}>
-                      <img src={encodeURI(l.foto)} alt="" loading="lazy" />
-                      <div>
-                        <strong>{l.titulo}</strong>
-                        <small>{pedible ? `${plata(precioDe(l.id))} c/u` : 'Sin stock'}</small>
-                      </div>
-                      <div className="q" role="group" aria-label={`Cantidad de ${l.titulo}`}>
-                        <button type="button" aria-label="Menos" onClick={() => onSumar(l.id, -1)} disabled={!c}>
-                          −
-                        </button>
-                        <output>{c}</output>
-                        <button
-                          type="button"
-                          aria-label="Más"
-                          onClick={() => onSumar(l.id, 1)}
-                          disabled={!pedible || (typeof stock === 'number' && c >= stock)}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="vacio">Ningún libro coincide con esa búsqueda.</p>
-              )}
-              {!totalLibros && <p className="vacio">Todavía no sumaste libros. Usá el + para agregar.</p>}
-            </div>
-
-            <h3 style={{ marginTop: 28 }}>
-              <em>2</em>¿Cómo lo recibís?
+              <em>1</em>¿Cómo lo recibís?
               {cotizando && <span className="badge-api est">Cotizando…</span>}
             </h3>
             {!opciones ? (
@@ -377,8 +317,39 @@ export function OrderSection({ cant, totalLibros, onSumar, catalogo, cuenta, onV
 
           <div className="caja rv">
             <h3>
-              <em>3</em>Confirmá tu pedido
+              <em>2</em>Confirmá tu pedido
             </h3>
+            {totalLibros ? (
+              <div className="items-lista elegidos">
+                {LIBROS.filter((l) => cant[l.id]).map((l) => {
+                  const c = cant[l.id];
+                  const stock = catalogo?.[l.id]?.stock;
+                  return (
+                    <div key={l.id} className="item">
+                      <img src={encodeURI(l.foto)} alt="" loading="lazy" />
+                      <div>
+                        <strong>{l.titulo}</strong>
+                        <small>{plata(precioDe(l.id))} c/u</small>
+                      </div>
+                      <div className="q" role="group" aria-label={`Cantidad de ${l.titulo}`}>
+                        <button type="button" aria-label="Menos" title="Sacar uno" onClick={() => onSumar(l.id, -1)}>
+                          −
+                        </button>
+                        <output>{c}</output>
+                        <button type="button" aria-label="Más" title="Sumar uno" onClick={() => onSumar(l.id, 1)} disabled={!libroPedible(l.id) || (typeof stock === 'number' && c >= stock)}>
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                <a className="link" href="#libros">Sumar otro libro</a>
+              </div>
+            ) : (
+              <p className="vacio">
+                Todavía no elegiste libros. <a className="link" href="#libros">Elegilos en el catálogo</a>
+              </p>
+            )}
             {!listo ? (
               <Acceso cuenta={cuenta} />
             ) : (

@@ -250,3 +250,4 @@ footer a{color:#fff}
 .mp-seg small{display:block;color:var(--soft);font-size:12px}
 .mp-total{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--line);padding-top:8px;margin-top:6px;font-size:14px}
 .mp-total b{font-size:17px}
+.elegidos{margin-bottom:18px}.elegidos .link{display:inline-block;margin-top:4px}
