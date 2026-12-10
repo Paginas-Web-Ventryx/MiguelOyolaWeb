@@ -25,8 +25,12 @@ export function App() {
   const [tokenClave, setTokenClave] = useState(null);
 
   // Precio y stock de cada libro salen de Ventryx (si no responde, se muestran los de la página y no se puede pedir).
+  // Al volver a la pestaña se vuelve a pedir: un cambio hecho en Ventryx se ve sin recargar (si falla, queda el que había).
   useEffect(() => {
     cargarCatalogo().then(setCatalogo).catch(() => setCatalogo({}));
+    const alVolver = () => document.visibilityState === 'visible' && cargarCatalogo().then(setCatalogo).catch(() => {});
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
   }, []);
 
   // Enlaces de los correos: /cuenta/verificar?token= → ?verificar=, /restablecer-clave?token= → ?restablecer= (vercel.json).
