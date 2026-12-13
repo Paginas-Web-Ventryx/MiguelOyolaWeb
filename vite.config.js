@@ -10,7 +10,7 @@ const textoInicial = {
   transformIndexHtml: (html) =>
     html.replace(
       '<div id="root"></div>',
-      `<div id="root"><main class="wrap">
+      `<div id="root"><style>@keyframes seo-ver{to{visibility:visible}}#seo-texto{visibility:hidden;animation:seo-ver 0s 8s forwards}</style><main id="seo-texto" class="wrap">
 <h1>Cuando Dios responde sin responder</h1>
 <p>A veces orás y parece que el cielo guarda silencio. Este libro es para ese momento: cuando la respuesta no llega como esperabas, Dios igual está obrando.</p>
 <h2>Los libros de Miguel</h2>
