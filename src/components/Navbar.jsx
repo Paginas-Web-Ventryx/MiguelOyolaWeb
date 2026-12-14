@@ -17,7 +17,7 @@ export function Navbar({ totalLibros, onCuenta }) {
         Miguel Oyola
       </a>
       <ul>
-        <li><a href="#nuevo">Nuevo libro</a></li>
+        <li><a href="#inicio">Nuevo libro</a></li>
         <li><a href="#libros">Libros</a></li>
         <li><a href="#autor">El autor</a></li>
         <li><a href="#pedido">Envíos</a></li>

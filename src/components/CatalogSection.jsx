@@ -30,16 +30,12 @@ export function CatalogSection({ onAgregar }) {
       <div className="wrap">
         <div className="cab rv">
           <div>
-            <span className="over">Catálogo completo</span>
+            <span className="over">Catálogo</span>
             <h2>Los libros de Miguel</h2>
             <p>
-              Dieciocho libros para leer, subrayar y regalar. Cada uno a $10.000. Filtrá por tema,
-              tocá cualquiera para ver su detalle y sumalos a tu pedido.
+              Filtrá por tema o tocá cualquier portada para ver su reseña y sumarlo al pedido.
             </p>
           </div>
-          <a className="btn b-ghost" href="#pedido">
-            Ir a mi pedido
-          </a>
         </div>
 
         <div className="cat-bar rv">

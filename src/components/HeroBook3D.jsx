@@ -190,12 +190,34 @@ const nuevoCanvas = (w, h, fn, ...args) => {
   return c;
 };
 
-export function HeroBook3D({ onLoQuiero }) {
+export function HeroBook3D({ onLoQuiero, onAgregar }) {
   const { precio, sinStock, oculto } = useLibro('cuando');
   const cantidadLibros = useLibrosPublicados().length;
   const heroRef = useRef(null);
   const canvasRef = useRef(null);
+  const slideRef = useRef(0);
   const [sin3D, setSin3D] = useState(false);
+  const [slide, setSlide] = useState(0);
+  const [pausado, setPausado] = useState(false);
+  const [agregado, setAgregado] = useState(false);
+
+  useEffect(() => {
+    slideRef.current = slide;
+  }, [slide]);
+
+  useEffect(() => {
+    if (pausado || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setTimeout(() => {
+      setSlide((s) => (s === 0 ? 1 : 0));
+    }, 4000);
+    return () => clearTimeout(id);
+  }, [slide, pausado]);
+
+  const handleAgregarSlide2 = () => {
+    onAgregar('cuando');
+    setAgregado(true);
+    setTimeout(() => setAgregado(false), 1200);
+  };
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -455,7 +477,7 @@ export function HeroBook3D({ onLoQuiero }) {
 
     const cuadro = () => {
       rafId = requestAnimationFrame(cuadro);
-      if (!visible) return;
+      if (!visible || slideRef.current !== 0) return;
       if (LIVIANO && fase === 'sitio' && !arr && (salto = !salto)) return;
 
       if (cv.clientWidth !== ancho || cv.clientHeight !== alto) {
@@ -559,46 +581,135 @@ export function HeroBook3D({ onLoQuiero }) {
   }, []);
 
   return (
-    <header className="hero" id="inicio" ref={heroRef}>
-      <div className="halo" aria-hidden="true" />
-      {sin3D ? (
-        <img
-          className="tapaplana"
-          src="media/tapa-cuando-dios.jpg"
-          alt="Tapa del libro Cuando Dios responde sin responder"
-        />
-      ) : (
-        <canvas
-          id="escena"
-          ref={canvasRef}
-          aria-label="El libro Cuando Dios responde sin responder en 3D. Arrastralo para girarlo, tocalo para abrirlo."
-        />
-      )}
+    <header
+      className="hero"
+      id="inicio"
+      ref={heroRef}
+      aria-roledescription="carousel"
+      onMouseEnter={() => setPausado(true)}
+      onMouseLeave={() => setPausado(false)}
+    >
+      <div
+        className="hero-track"
+        style={{ transform: `translateX(-${slide * 50}%)` }}
+      >
+        <div className="hero-slide hero-slide-1" aria-hidden={slide !== 0}>
+          <div className="halo" aria-hidden="true" />
+          {sin3D ? (
+            <img
+              className="tapaplana"
+              src="media/tapa-cuando-dios.jpg"
+              alt="Tapa del libro Cuando Dios responde sin responder"
+            />
+          ) : (
+            <canvas
+              id="escena"
+              ref={canvasRef}
+              aria-label="El libro Cuando Dios responde sin responder en 3D. Arrastralo para girarlo, tocalo para abrirlo."
+            />
+          )}
 
-      <div className="copy">
-        <span className="nuevo">Nuevo libro</span>
-        <h1>
-          <small>Cuando</small>Dios responde<small>sin responder</small>
-        </h1>
-        <p className="sub">
-          A veces orás y parece que el cielo guarda silencio. Este libro es para ese momento:
-          cuando la respuesta no llega como esperabas, Dios igual está obrando.
-        </p>
-        <div className="precio">
-          <b>{plata(precio)}</b>
-          <span>Envíos a todo el país</span>
+          <div className="copy">
+            <span className="nuevo">Nuevo libro</span>
+            <h1>
+              <small>Cuando</small>Dios responde<small>sin responder</small>
+            </h1>
+            <p className="sub">
+              A veces orás y parece que el cielo guarda silencio. Este libro es para ese momento:
+              cuando la respuesta no llega como esperabas, Dios igual está obrando.
+            </p>
+            <div className="precio">
+              <b>{plata(precio)}</b>
+              <span>Envíos a todo el país</span>
+            </div>
+            <div className="ctas">
+              <button type="button" className="btn b-rojo" onClick={onLoQuiero} disabled={sinStock}>
+                {oculto ? 'No disponible' : sinStock ? 'Sin stock' : 'Lo quiero'}
+              </button>
+              <a className="btn b-ghost" href="#libros">
+                Ver los {cantidadLibros} libros
+              </a>
+            </div>
+          </div>
+
+          {!sin3D && <div className="pista">Arrastralo para girarlo · tocalo para abrirlo</div>}
         </div>
-        <div className="ctas">
-          <button type="button" className="btn b-rojo" onClick={onLoQuiero} disabled={sinStock}>
-            {oculto ? 'No disponible' : sinStock ? 'Sin stock' : 'Lo quiero'}
-          </button>
-          <a className="btn b-ghost" href="#libros">
-            Ver los {cantidadLibros} libros
-          </a>
+
+        <div className="hero-slide hero-slide-2" aria-hidden={slide !== 1}>
+          <div className="wrap nl">
+            <figure>
+              <img
+                src="media/libro-cuando-dios.jpg"
+                alt="Libro Cuando Dios responde sin responder, de Miguel Oyola, con tapa negra de rompecabezas y una pieza que falta"
+                width="1000"
+                height="1111"
+                loading="lazy"
+              />
+            </figure>
+            <div>
+              <h2>
+                La pieza que <span>falta</span>
+              </h2>
+              <p className="texto" style={{ marginTop: 18 }}>
+                Hay oraciones que parecen quedar sin respuesta. Pedimos, esperamos y el silencio se
+                hace largo. En <em>Cuando Dios responde sin responder</em>, Miguel Oyola invita a
+                mirar el rompecabezas completo: lo que Dios hace mientras parece que no hace nada.
+              </p>
+              <p className="cita">El silencio de Dios no es su ausencia.</p>
+              <div className="ctas">
+                <button
+                  type="button"
+                  className="btn b-rojo"
+                  onClick={handleAgregarSlide2}
+                  disabled={sinStock}
+                >
+                  {oculto
+                    ? 'No disponible'
+                    : sinStock
+                      ? 'Sin stock'
+                      : agregado
+                        ? '¡Agregado!'
+                        : `Agregar al pedido · ${plata(precio)}`}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {!sin3D && <div className="pista">Arrastralo para girarlo · tocalo para abrirlo</div>}
+      <button
+        type="button"
+        className="car-btn prev"
+        aria-label="Diapositiva anterior"
+        onClick={() => setSlide((s) => (s === 0 ? 1 : 0))}
+      >
+        ‹
+      </button>
+      <button
+        type="button"
+        className="car-btn next"
+        aria-label="Siguiente diapositiva"
+        onClick={() => setSlide((s) => (s === 1 ? 0 : 1))}
+      >
+        ›
+      </button>
+
+      <div className="car-dots" role="tablist" aria-label="Elegir vista del nuevo libro">
+        <button
+          type="button"
+          className={`car-dot${slide === 0 ? ' activo' : ''}`}
+          aria-label="Ver libro 3D"
+          aria-selected={slide === 0}
+          onClick={() => setSlide(0)}
+        />
+        <button
+          type="button"
+          className={`car-dot${slide === 1 ? ' activo' : ''}`}
+          aria-label="Ver reseña La pieza que falta"
+          aria-selected={slide === 1}
+          onClick={() => setSlide(1)}
+        />
+      </div>
     </header>
   );
 }

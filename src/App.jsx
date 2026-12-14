@@ -8,7 +8,6 @@ import { CatalogoContext, publicado } from './precios';
 import { Navbar } from './components/Navbar';
 import { HeroBook3D } from './components/HeroBook3D';
 import { Marquee } from './components/Marquee';
-import { NewBookSection } from './components/NewBookSection';
 import { CatalogSection } from './components/CatalogSection';
 import { AuthorSection } from './components/AuthorSection';
 import { OrderSection } from './components/OrderSection';
@@ -94,10 +93,9 @@ export function App() {
   return (
     <CatalogoContext.Provider value={catalogo}>
       <Navbar totalLibros={totalLibros} onCuenta={() => { setPestana(null); setCuentaAbierta(true); }} />
-      <HeroBook3D onLoQuiero={handleLoQuiero} />
+      <HeroBook3D onLoQuiero={handleLoQuiero} onAgregar={(id) => sumar(id, 1)} />
       <Marquee />
       <main>
-        <NewBookSection onAgregar={(id) => sumar(id, 1)} />
         <CatalogSection onAgregar={(id) => sumar(id, 1)} />
         <AuthorSection />
         <OrderSection cant={cant} totalLibros={totalLibros} onSumar={sumar} catalogo={catalogo} cuenta={cuenta} onVerMisPedidos={() => { setPestana('pedidos'); setCuentaAbierta(true); }} />

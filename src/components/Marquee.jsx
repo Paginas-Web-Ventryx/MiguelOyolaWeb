@@ -1,12 +1,11 @@
 export function Marquee() {
   const items = [
-    'Cuando Dios responde sin responder',
     'La ley y el orden',
     'Padre Nuestro',
     'Generación Selfie',
     'Trascendentes',
     'El mejor negocio de tu vida',
-    'Miguel Oyola',
+    'Soltero y sin apuro',
     'Cita con la Vida',
   ];
 
