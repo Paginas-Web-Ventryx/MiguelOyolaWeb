@@ -84,7 +84,8 @@ body.cargando .car-btn,body.cargando .car-dots{opacity:0;pointer-events:none}
   .hero-slide-2{padding:68px 16px 68px;align-content:center}
   .hero-slide-2 .nl{gap:16px}
   .hero-slide-2 .nl figure{max-width:100%}
-  .hero-slide-2 .nl figure img{max-height:28svh;width:100%;object-fit:cover}
+  /* Entera: la tapa y el cartel "Nuevo libro" son parte de la foto, no se puede recortar. */
+  .hero-slide-2 .nl figure img{width:auto;height:auto;max-width:100%;max-height:36svh;margin:0 auto}
   .hero-slide-2 h2{font-size:clamp(26px,7vw,36px)}
   .hero-slide-2 .nl .texto{font-size:14.5px;line-height:1.5;margin-top:10px!important}
   .hero-slide-2 .cita{font-size:16px;margin:14px 0}
